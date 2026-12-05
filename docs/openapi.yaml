@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: iGamingBuild Preview API
+  version: 0.1.0
+paths:
+  /api/v1/sources:
+    get:
+      operationId: listSources
+      summary: Registry entry points in Casino Intelligence
+      responses:
+        '200':
+          description: Registry links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, agency, url]
+                      properties:
+                        id: { type: string }
+                        title: { type: string }
+                        agency: { type: string }
+                        url: { type: string, format: uri }
+        '404':
+          description: Unknown domain or endpoint unavailable for this tenant
