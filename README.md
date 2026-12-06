@@ -19,3 +19,13 @@ npm start
 Предпросмотр импорта требует Python 3 и четыре CSV из официальной страницы выгрузки UKGC. Имена файлов — businesses.csv, trading-names.csv, domain-names.csv, licences.csv. Запуск `python scripts/ukgc-preview.py PATH_TO_CSV_DIR PATH_TO_NEW_JSON`. Снимок храните отдельно от просматриваемого сайта, исходников и релизного архива.
 
 См. [текущее состояние](docs/STATUS.md), [архитектуру и решения](docs/DECISIONS.md), [приёмку](docs/ACCEPTANCE.md), [реестр источников](docs/SOURCES.md) и [OpenAPI](docs/openapi.yaml).
+
+## Скачать HTML-прототипы
+
+Скачайте ZIP репозитория через **Code → Download ZIP** и распакуйте архив. Откройте `public/review/index.html` в браузере.
+
+- [Game Hub](public/review/game-hub.html)
+- [Casino Intelligence](public/review/casino-intelligence.html)
+- [Обе витрины в одном HTML](public/review/igamingbuild.html)
+
+HTML включает стили, иллюстрации и сценарии навигации. Для локального просмотра развёртывание сервера не требуется.

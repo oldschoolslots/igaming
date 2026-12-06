@@ -76,7 +76,7 @@ test('query canonicals omit filters and text is escaped', async () => {
   assert.ok(html.includes('value="&lt;img&gt;"'));
   assert.ok(html.includes('value="co" selected'));
   assert.ok(html.includes('rel="canonical" href="' + origin + casino + '/casinos"'));
-  assert.match(html, /пока нет проверенных записей/);
+  assert.match(html, /По выбранным условиям записей нет/);
   assert.equal((await fetch(origin + '/sitemap.xml')).headers.get('content-type'), 'application/xml; charset=utf-8');
 });
 
@@ -106,4 +106,19 @@ test('admin rejects unauthorized/foreign origin writes and isolates stored draft
   assert.match(await (await req(path)).text(), /&lt;script&gt;Draft&lt;\/script&gt;/);
   assert.doesNotMatch(await (await req(origin + '/admin?site=casino')).text(), /Editorial note/);
   assert.doesNotMatch(await (await fetch(origin + game + '/')).text(), /Editorial note/);
+});
+
+test('catalogues publish sourced records and scope filtered results', async () => {
+  const games = await (await fetch(origin + game + '/games?q=Sweet')).text();
+  assert.match(games, /Sweet Bonanza/);
+  assert.doesNotMatch(games, /Sugar Rush/);
+  const comparison = await (await fetch(origin + casino + '/compare')).text();
+  assert.match(comparison, /039028-R-319297-014/);
+  assert.match(comparison, /039435-R-319329-009/);
+
+  const operators = await (await fetch(origin + casino + '/casinos?q=319297&territory=gb')).text();
+  assert.match(operators, /888 UK Limited/);
+  assert.doesNotMatch(operators, /Betfair Casino Limited/);
+  const profile = await (await fetch(origin + casino + '/casinos/888')).text();
+  assert.match(profile, /public-register\/business\/detail\/39028/);
 });

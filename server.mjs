@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { admin } from './admin.mjs';
@@ -27,6 +28,34 @@ const assets = new Map([
   ['/assets/styles.css', ['text/css; charset=utf-8', readFileSync(new URL('./public/styles.css', import.meta.url))]],
   ['/assets/olympus.webp', ['image/webp', readFileSync(new URL('./public/olympus.webp', import.meta.url))]],
 ]);
+const reviewFiles = new Map([
+  ['/review/', 'index.html'],
+  ['/review/index.html', 'index.html'],
+  ['/review/igamingbuild.html', 'igamingbuild.html'],
+  ['/review/game-hub.html', 'game-hub.html'],
+  ['/review/casino-intelligence.html', 'casino-intelligence.html'],
+  ['/review/igamingbuild-html-review.zip', 'igamingbuild-html-review.zip'],
+]);
+
+function sendReview(pathname, send) {
+  const name = reviewFiles.get(pathname);
+  const bytes = readFileSync(new URL('./public/review/' + name, import.meta.url));
+  if (name.endsWith('.zip')) {
+    return send(200, bytes, {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': 'attachment; filename="igamingbuild-html-review.zip"',
+    });
+  }
+  const doc = bytes.toString('utf8');
+  function hashTag(tag) {
+    const content = doc.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'))?.[1];
+    return content ? "'sha256-" + createHash('sha256').update(content).digest('base64') + "'" : "'none'";
+  }
+  return send(200, bytes, {
+    'Content-Security-Policy': "default-src 'none'; script-src " + hashTag('script') + "; style-src " + hashTag('style') + "; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  });
+}
+
 const menus = {
   game: [['/games', 'Игры'], ['/glossary', 'Глоссарий'], ['/articles', 'Материалы'], ['/sources', 'Источники']],
   casino: [['/casinos', 'Операторы'], ['/sources', 'Реестры'], ['/methodology', 'Методология'], ['/data-quality', 'Качество данных']],
@@ -82,6 +111,8 @@ const server = createServer(async (req, res) => {
     if (!get && !(pathname === '/admin' && !tenant && req.method === 'POST')) {
       return send(405, 'Method not allowed', { Allow: 'GET, HEAD' });
     }
+    if (!tenant && pathname === '/review') return send(301, '', { Location: '/review/' });
+    if (!tenant && reviewFiles.has(pathname)) return sendReview(pathname, send);
     const layout = createLayout(origin, !tenant);
     if (!tenant && pathname === '/admin') return await admin(req, { url, send, layout });
     const asset = assets.get(pathname);
